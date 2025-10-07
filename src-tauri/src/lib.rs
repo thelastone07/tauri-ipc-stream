@@ -3,33 +3,21 @@
 pub type Result<T> = std::result::Result<T, String>;
 
 #[tauri::command]
-async fn send_chunks(
-    window: tauri::Window,
-    request: tauri::ipc::Request<'_>,
-) -> crate::Result<tauri::ipc::Response> {
+async fn send_chunks() -> crate::Result<tauri::ipc::Response> {
     use std::time::Instant;
 
-    // Extract parameters from headers
-    let chunk_count = request
-        .headers()
-        .get("chunk_count")
-        .and_then(|v| v.to_str().ok())
-        .and_then(|v| v.parse::<usize>().ok())
-        .unwrap_or(5);
-
-    let chunk_size = request
-        .headers()
-        .get("chunk_size")
-        .and_then(|v| v.to_str().ok())
-        .and_then(|v| v.parse::<usize>().ok())
-        .unwrap_or(1_000_000);
+    // Define size and count in backend
+    let chunk_count = 100;
+    let chunk_size = 1_000_000; // 1 MB
 
     let start = Instant::now();
     let mut last = start;
     let mut all_data = Vec::new();
 
     for i in 0..chunk_count {
-        let data: Vec<u8> = vec![0; chunk_size];
+        let data: Vec<u8> = vec![(i + 1) as u8; chunk_size];
+        println!("Before appending - Chunk {}: value = {}, first 5 bytes = {:?}",
+                 i + 1, (i + 1) as u8, &data[..5.min(chunk_size)]);
         all_data.extend_from_slice(&data);
 
         let now = Instant::now();
